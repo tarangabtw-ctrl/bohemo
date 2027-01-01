@@ -72,4 +72,4 @@ Migrations (written, **not applied**; need Taranga's OK):
 
 Hotfix branch `hotfix/founding-form` (from main): founding-builder form on the coming-soon page → `/api/founding` (needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel Production).
 
-Known gaps: DMs, search over posts, notifications and account self-delete are not built (post-launch). Footer still shows the pre-existing "Edition No. [N]" placeholder.
+Known gaps: DMs, search over posts, notifications and account self-delete are not built (post-launch).

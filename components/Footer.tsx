@@ -91,8 +91,7 @@ export function Footer() {
           ))}
         </div>
         <div className="flex flex-wrap justify-between gap-4 border-t-hairline border-border-hairline pt-4 font-mono text-xs text-text-muted">
-          <span>© 2026 Bohemo</span>
-          <span>Edition No. [N]</span>
+          <span>© {new Date().getFullYear()} Bohemo</span>
         </div>
       </div>
     </footer>
