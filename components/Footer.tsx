@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '@/lib/site'
 import Link from 'next/link'
 import { Logo } from './Logo'
 import { MARKETS } from '@/lib/markets'
@@ -10,7 +11,20 @@ interface FooterColumn {
 export function Footer() {
   const agencyUrl = process.env.NEXT_PUBLIC_AGENCY_URL
 
+  const social = [
+    { label: 'LinkedIn', href: process.env.NEXT_PUBLIC_LINKEDIN_URL ?? '', external: true },
+    { label: 'X', href: process.env.NEXT_PUBLIC_X_URL ?? '', external: true },
+  ].filter((l) => l.href.startsWith('https://'))
+
   const columns: FooterColumn[] = [
+    {
+      title: 'Community',
+      links: [
+        { label: 'Feed', href: '/feed' },
+        { label: 'Communities', href: '/c' },
+        { label: 'Guidelines', href: '/guidelines' },
+      ],
+    },
     {
       title: 'Explore',
       links: [
@@ -31,21 +45,18 @@ export function Footer() {
         agencyUrl
           ? { label: 'Visit Bohemo Agency ↗', href: agencyUrl, external: true }
           : { label: 'Talk to Bohemo Agency', href: '/get-listed?topic=agency' },
+        { label: 'Terms', href: '/terms' },
+        { label: 'Privacy', href: '/privacy' },
+        { label: 'Contact & grievances', href: `mailto:${CONTACT_EMAIL}`, external: true },
       ],
     },
-    {
-      title: 'Follow',
-      links: [
-        { label: 'LinkedIn', href: 'https://www.linkedin.com/company/bohemo', external: true },
-        { label: 'X', href: 'https://x.com/bohemo', external: true },
-      ],
-    },
+    ...(social.length ? [{ title: 'Follow', links: social }] : []),
   ]
 
   return (
     <footer className="border-t-heavy border-border-ink bg-surface-page px-4 pb-7 pt-10 md:px-6">
       <div className="mx-auto grid max-w-container gap-8">
-        <div className="grid grid-cols-2 gap-7 md:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] md:gap-8">
+        <div className="grid grid-cols-2 gap-7 md:grid-cols-[minmax(0,1.4fr)_repeat(5,minmax(0,1fr))] md:gap-8">
           <div className="col-span-2 md:col-span-1">
             <Logo variant="lockup" size={26} />
             <p className="mt-4 max-w-[280px] font-display text-xl font-bold leading-tight tracking-title text-text-strong">

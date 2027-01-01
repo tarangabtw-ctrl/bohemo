@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { supabase } from '@/lib/supabase'
 import { SEED_TOOLS, SEED_NEWS } from '@/lib/data'
 import { SITE_URL } from '@/lib/site'
+import { getCommunities, getSitemapCommunity } from '@/lib/community/queries'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -14,6 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/get-listed`, lastModified: new Date() },
     { url: `${SITE_URL}/how-we-rate`, lastModified: new Date() },
     { url: `${SITE_URL}/about`, lastModified: new Date() },
+    { url: `${SITE_URL}/feed`, lastModified: new Date() },
+    { url: `${SITE_URL}/c`, lastModified: new Date() },
+    { url: `${SITE_URL}/guidelines`, lastModified: new Date() },
+    { url: `${SITE_URL}/terms`, lastModified: new Date() },
+    { url: `${SITE_URL}/privacy`, lastModified: new Date() },
   ]
 
   let tools: { slug: string; created_at: string | null }[] = SEED_TOOLS.map((t) => ({
@@ -56,5 +62,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(`${d}T00:00:00Z`),
   }))
 
-  return [...staticRoutes, ...toolRoutes, ...newsRoutes, ...editionRoutes]
+  const [communities, community] = await Promise.all([getCommunities(), getSitemapCommunity()])
+  const communityRoutes: MetadataRoute.Sitemap = [
+    ...communities.map((c) => ({ url: `${SITE_URL}/c/${c.slug}`, lastModified: new Date() })),
+    ...community.posts.map((p) => ({ url: `${SITE_URL}/p/${p.id}`, lastModified: new Date(p.created_at) })),
+    ...community.profiles.map((p) => ({ url: `${SITE_URL}/b/${p.handle}`, lastModified: new Date(p.created_at) })),
+  ]
+
+  return [...staticRoutes, ...toolRoutes, ...newsRoutes, ...editionRoutes, ...communityRoutes]
 }
