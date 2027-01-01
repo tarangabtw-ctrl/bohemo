@@ -7,7 +7,7 @@ const UUID = /^[0-9a-f-]{36}$/i
 
 // approve / remove a post or comment, dismiss its reports, or suspend a member.
 export async function POST(request: NextRequest) {
-  if (!isAdmin(request)) return json({ error: 'Password required.' }, 401)
+  if (!(await isAdmin(request))) return json({ error: 'Password required.' }, 401)
   if (!supabaseAdmin) return json({ error: 'Supabase not configured.' }, 503)
   const raw = await readJson(request)
   if (!raw) return json({ error: 'Bad request.' }, 400)

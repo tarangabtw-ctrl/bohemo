@@ -6,7 +6,7 @@ import { isAdmin } from '@/lib/community/admin'
 const UUID = /^[0-9a-f-]{36}$/i
 
 export async function POST(request: NextRequest) {
-  if (!isAdmin(request)) return json({ error: 'Password required.' }, 401)
+  if (!(await isAdmin(request))) return json({ error: 'Password required.' }, 401)
   if (!supabaseAdmin) return json({ error: 'Supabase not configured.' }, 503)
   const raw = await readJson(request)
   const id = raw && typeof raw.id === 'string' && UUID.test(raw.id) ? raw.id : null
