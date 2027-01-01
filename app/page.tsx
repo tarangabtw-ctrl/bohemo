@@ -10,14 +10,17 @@ import { EmptyState } from '@/components/EmptyState'
 import { Pulse } from '@/components/home/Pulse'
 import { HeroSearch } from '@/components/home/HeroSearch'
 import { Onboarding } from '@/components/home/Onboarding'
+import { BuilderHero } from '@/components/home/BuilderHero'
+import { PostCard } from '@/components/community/PostCard'
+import { getCommunities, getFeaturedBuilders, getFeed } from '@/lib/community/queries'
+import { getViewer, getVotedIds } from '@/lib/community/server'
 
-// Tools, news and the daily edition change at runtime — without this, Next
-// statically prerenders Home at build time and never picks up new rows.
-export const revalidate = 60
+// Home shows the signed-in viewer's state (join button, upvotes), so it renders per request.
+export const dynamic = 'force-dynamic'
 
-const TITLE = 'Bohemo — AI tools & news for India and Southeast Asia'
+const TITLE = 'Bohemo — the network for AI builders in India and Southeast Asia'
 const DESCRIPTION =
-  'Discover the best AI tools and stay up to date with AI news — curated for India and Southeast Asia.'
+  'Where AI builders across India and Southeast Asia show what they’re shipping, ask for help, hire, and find the tools and news that matter here.'
 
 export const metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/' })
 
@@ -27,13 +30,18 @@ const schemas = [
 ]
 
 export default async function HomePage() {
-  const [tools, trending, pulseItems, editionDate] = await Promise.all([
+  const [tools, trending, pulseItems, editionDate, viewer, builders, communities, hot] = await Promise.all([
     getTools(),
     getTrendingTools(6),
     getLatestNews(8),
     getLatestEditionDate(),
+    getViewer(),
+    getFeaturedBuilders(8),
+    getCommunities(),
+    getFeed({ sort: 'hot', limit: 5 }),
   ])
   const editionStories = editionDate ? await getEditionStories(editionDate) : []
+  const voted = await getVotedIds(viewer?.user.id ?? null, hot.map((p) => p.id))
 
   return (
     <>
@@ -42,11 +50,34 @@ export default async function HomePage() {
       ))}
 
       <Pulse items={pulseItems} />
+      <BuilderHero signedIn={!!viewer} hasProfile={!!viewer?.profile} builders={builders} communities={communities} />
+
+      {/* What builders are shipping */}
+      <section className="border-t-heavy border-border-ink py-8 md:py-11">
+        <div className="mx-auto max-w-container px-4 md:px-6">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-title-1 font-bold text-text-strong">What builders are shipping</h2>
+            <Link href="/feed" className="text-sm font-semibold text-text-link no-underline hover:underline">
+              Open the feed →
+            </Link>
+          </div>
+          {hot.length > 0 ? (
+            <div className="max-w-[820px] border-t-hairline border-border-hairline">
+              {hot.map((p) => (
+                <PostCard key={p.id} post={p} viewerId={viewer?.user.id ?? null} voted={voted.has(p.id)} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState kind="empty" title="The feed opens with its founding builders." body="Be one of the first posts." actionHref="/new" actionLabel="New post" />
+          )}
+        </div>
+      </section>
+
       <HeroSearch tools={tools} />
       <Onboarding />
 
       {/* Today's edition */}
-      <section className="border-t-heavy border-border-ink py-8 md:py-11">
+      <section className="border-t-hairline border-border-hairline py-8 md:py-11">
         <div className="mx-auto max-w-container px-4 md:px-6">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 md:mb-6">
             <h2 className="text-title-1 font-bold text-text-strong">The Signal — today&apos;s edition</h2>

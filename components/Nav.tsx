@@ -8,10 +8,12 @@ import { Icon } from './Icon'
 import { Button } from './Button'
 import { MarketPicker } from './MarketPicker'
 import { useMarket } from './MarketProvider'
-import { GET_PRO_HREF } from '@/lib/pricing'
 import { openSearch } from '@/lib/search'
+import { NavAccount } from './community/NavAccount'
 
 const LINKS = [
+  { id: 'feed', label: 'Feed', href: '/feed' },
+  { id: 'communities', label: 'Communities', href: '/c' },
   { id: 'tools', label: 'Tools', href: '/tools' },
   { id: 'news', label: 'News', href: '/news' },
   { id: 'pricing', label: 'Pricing', href: '/pricing' },
@@ -31,6 +33,7 @@ function useScrolled() {
 function activeId(pathname: string) {
   if (pathname === '/saved') return 'saved'
   if (pathname === '/sign-in') return 'sign-in'
+  if (pathname.startsWith('/p/') || pathname === '/new') return 'feed'
   const match = LINKS.find((l) => pathname === l.href || pathname.startsWith(l.href + '/'))
   return match?.id
 }
@@ -114,12 +117,12 @@ export function Nav() {
             </Link>
           </span>
           <span className="hidden md:block">
-            <Link href="/sign-in" aria-current={current === 'sign-in' ? 'page' : undefined} className={linkClass('sign-in')}>
-              Sign in
-            </Link>
+            <NavAccount linkClass={linkClass('sign-in')} />
           </span>
           <div className="hidden md:block">
-            <Button href={GET_PRO_HREF}>Get Pro</Button>
+            <Button href="/new" icon="plus">
+              Post
+            </Button>
           </div>
           <div className="md:hidden">
             <Button
@@ -135,18 +138,24 @@ export function Nav() {
 
       {menuOpen && (
         <nav className="grid gap-1 border-t-hairline border-border-hairline px-4 py-2 pb-4 md:hidden" aria-label="More">
+          <Link href="/feed" className={linkClass('feed')} onClick={() => setMenuOpen(false)}>
+            Feed
+          </Link>
+          <Link href="/c" className={linkClass('communities')} onClick={() => setMenuOpen(false)}>
+            Communities
+          </Link>
           <Link href="/pricing" className={linkClass('pricing')} onClick={() => setMenuOpen(false)}>
             Pricing
           </Link>
           <Link href="/saved" className={linkClass('saved')} onClick={() => setMenuOpen(false)}>
             Saved
           </Link>
-          <Link href="/sign-in" className={linkClass('sign-in')} onClick={() => setMenuOpen(false)}>
-            Sign in
-          </Link>
+          <div onClick={() => setMenuOpen(false)}>
+            <NavAccount linkClass={linkClass('sign-in')} />
+          </div>
           <div className="pt-1">
-            <Button href={GET_PRO_HREF} block onClick={() => setMenuOpen(false)}>
-              Get Pro
+            <Button href="/new" block icon="plus" onClick={() => setMenuOpen(false)}>
+              New post
             </Button>
           </div>
         </nav>

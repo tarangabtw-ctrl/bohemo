@@ -54,7 +54,7 @@ export function HeroSearch({ tools }: HeroSearchProps) {
   }, [tools])
 
   return (
-    <section className="pb-9 pt-10 md:pb-12 md:pt-16">
+    <section className="border-t-hairline border-border-hairline pb-9 pt-8 md:pb-12 md:pt-11">
       <div className="mx-auto max-w-container px-4 md:px-6">
         {resolved && (
           <p className="mb-2 text-[13px] text-text-muted">
@@ -64,11 +64,11 @@ export function HeroSearch({ tools }: HeroSearchProps) {
           </p>
         )}
         <p className="font-mono text-label font-medium uppercase tracking-label text-text-muted">AI tools and news</p>
-        <h1 className="mt-3 text-display-xl font-extrabold text-text-strong">
+        <h2 className="mt-3 text-display-m font-extrabold text-text-strong">
           Most AI tools weren&apos;t
           <br />
           built for you. These were.
-        </h1>
+        </h2>
 
         <form
           className="mt-8 max-w-[920px] md:mt-9"

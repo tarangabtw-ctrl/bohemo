@@ -6,13 +6,15 @@ import { Icon } from './Icon'
 
 const TABS = [
   { id: 'home', label: 'Home', icon: 'house', href: '/' },
+  { id: 'feed', label: 'Feed', icon: 'message-circle', href: '/feed' },
+  { id: 'communities', label: 'Communities', icon: 'users', href: '/c' },
   { id: 'tools', label: 'Tools', icon: 'layout-grid', href: '/tools' },
   { id: 'news', label: 'News', icon: 'newspaper', href: '/news' },
-  { id: 'saved', label: 'Saved', icon: 'bookmark', href: '/saved' },
 ]
 
 function activeId(pathname: string) {
   if (pathname === '/') return 'home'
+  if (pathname.startsWith('/p/') || pathname === '/new') return 'feed'
   const match = TABS.find((t) => t.href !== '/' && (pathname === t.href || pathname.startsWith(t.href + '/')))
   return match?.id
 }
