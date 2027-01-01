@@ -52,3 +52,24 @@ These write rows, so they are never run during the build.
 
 - `news.tools_mentioned` holds **tool slugs** (`chatgpt`, matching `tools.slug`), never names. Checked 18 Nov 2026 with a read-only SELECT: all 5 news rows have it empty and no ingest code fills it yet, so whatever ingest gets built must write slugs.
 - No `news` row has an `edition_date` yet, so The Signal shows its "not out yet" state with the latest stories until editions are filled in.
+
+## Community v1 (1 Jan 2027, branch community/v1)
+
+Bohemo relaunches as the network for AI builders in India and SEA (plan: `claude/launch-plan-2026-12-12.md`, re-dated to **Fri 8 Jan 2027**). Tools and news stay, lower on Home.
+
+Built:
+- Sign-in with Google and LinkedIn (Supabase Auth, `@supabase/ssr`). `/sign-in`, `/auth/callback`, `/auth/sign-out`; `middleware.ts` refreshes the session. No email links (plan D1).
+- Profiles: `/welcome` onboarding, `/b/[handle]`, `/settings/profile`, verification link → `/admin/community/verify`. Founding badge set automatically when the sign-in email matches a `founding_claims` row.
+- Feed: `/feed` (Hot/New), `/c`, `/c/[slug]` (5 fixed communities), `/p/[id]` with one-level comments, upvotes, reports, share buttons; `/new` (verified members only).
+- Share cards: `app/b/[handle]/opengraph-image.tsx`, `app/p/[id]/opengraph-image.tsx` (next/og).
+- Moderation: `lib/community/moderate.ts` (claude-haiku-5-5; any failure holds). Rate limits: 5 posts and 50 comments a day, 3 new accounts per IP a day; 3 open reports hold a post/comment.
+- Admin: `/admin/login` (ADMIN_PASSWORD → HttpOnly cookie), `/admin/community` (held posts/comments, reports, suspend), `/admin/community/verify` (verification queue, founding claims not yet signed up).
+- `/guidelines`, `/terms`, `/privacy` (drafts, lawyer review before payments). Footer Follow links now come from env.
+- All writes go through server routes with the service role; public roles can only read visible content (RLS).
+
+Migrations (written, **not applied**; need Taranga's OK):
+- `20270101100000_founding_claims.sql`, `20270101100100_profiles.sql`, `20270101100200_community.sql`.
+
+Hotfix branch `hotfix/founding-form` (from main): founding-builder form on the coming-soon page → `/api/founding` (needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel Production).
+
+Known gaps: DMs, search over posts, notifications and account self-delete are not built (post-launch). Footer still shows the pre-existing "Edition No. [N]" placeholder.
